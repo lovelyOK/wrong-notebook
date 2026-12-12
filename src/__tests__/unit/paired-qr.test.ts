@@ -5,6 +5,24 @@ import { examQuestionQrPayload, parseExamQuestionQrPayload } from "@/lib/exam/ex
 import { pairedCrops } from "@/lib/exam/paired-qr";
 
 describe("整题双码定位", () => {
+    it("斜拍时沿纸面向左外扩 15mm，保持右边界不变", () => {
+        // 每毫米 4 像素，纸面水平向右下倾斜。二维码含静区 25 模块。
+        const point = (x: number, y: number) => ({ x: (160 + x * 4) / 1000, y: (80 + y * 4 + x) / 800 });
+        function marker(x: number, y: number) {
+            return { questionId: "q", moduleCount: 21, corners: {
+                topLeft: point(x + 2, y + 2), topRight: point(x + 23, y + 2),
+                bottomLeft: point(x + 2, y + 23), bottomRight: point(x + 23, y + 23),
+            } };
+        }
+        const [crop] = pairedCrops([marker(155, 0), { ...marker(0, 75), end: true }], 1000, 800);
+        expect(crop.quad.topLeft.x).toBeCloseTo(100);
+        expect(crop.quad.topLeft.y).toBeCloseTo(65);
+        expect(crop.quad.bottomLeft.x).toBeCloseTo(100);
+        expect(crop.quad.bottomLeft.y).toBeCloseTo(465);
+        expect(crop.quad.topRight.x).toBeCloseTo(880);
+        expect(crop.quad.bottomRight.x).toBeCloseTo(880);
+    });
+
     it("严格校验收尾标志", () => {
         expect(parseExamQuestionQrPayload("WN1|p|q|END")).toEqual({ paperId: "p", questionId: "q", end: true });
         expect(parseExamQuestionQrPayload("WN1|p|q|END|")).toBeNull();
@@ -41,7 +59,10 @@ describe("整题双码定位", () => {
             expect(pairedCrops(pair.slice(1), width, height)).toEqual([]);
             expect(pairedCrops([...pair, pair[0]], width, height)).toEqual([]);
             const crop = pairedCrops(scanned, width, height).find(c => c.questionId === id)!;
-            expect(Math.abs(crop.width - 800)).toBeLessThan(10);
+            // 800 像素正文应向左扩 66.7 像素，但照片只剩 50 像素。
+            expect(crop.quad.topLeft.x).toBeCloseTo(0);
+            expect(crop.quad.bottomLeft.x).toBeCloseTo(0);
+            expect(Math.abs(crop.width - 850)).toBeLessThan(10);
             expect(Math.abs(crop.height - 500)).toBeLessThan(10);
             expect(Math.abs(crop.quad.topLeft.y - (50 + i * 560))).toBeLessThan(10);
             for (const anchor of pair) {

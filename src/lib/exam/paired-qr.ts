@@ -1,5 +1,33 @@
-import { MAX_ANSWER_CROP_SIDE_PX, QR_QUIET_ZONE_MODULES, toPixelAnchor } from "./exam-answer-crop";
-import type { AnswerCropQuad, NormalizedQrAnchor, PhotoPoint } from "./exam-answer-crop";
+import { applyHomography, homographyToQuad, MAX_ANSWER_CROP_SIDE_PX, QR_QUIET_ZONE_MODULES, toPixelAnchor } from "./exam-answer-crop";
+import type { AnswerCropQuad, NormalizedQrAnchor, PhotoPoint, PhotoQuad } from "./exam-answer-crop";
+import { A4_PRINT_CONTENT_MM } from "./exam-regions";
+
+const LEFT_MARGIN_MM = 15;
+
+// 在纸面坐标中外扩，斜拍时上下两端按各自的透视比例换算，超出照片时沿原边截断。
+function extendLeft(quad: PhotoQuad, width: number, height: number): PhotoQuad {
+    const transform = homographyToQuad(A4_PRINT_CONTENT_MM.width, 1, quad);
+    if (!transform) return quad;
+    function clip(from: PhotoPoint, to: PhotoPoint) {
+        const delta = vector(from, to);
+        let t = 1;
+        for (const axis of ["x", "y"] as const) {
+            const limit = axis === "x" ? width : height;
+            if (to[axis] < 0 || to[axis] > limit) {
+                const boundary = to[axis] < 0 ? 0 : limit;
+                if (delta[axis] === 0) return from;
+                t = Math.min(t, (boundary - from[axis]) / delta[axis]);
+            }
+        }
+        return t > 0 ? { x: from.x + delta.x * t, y: from.y + delta.y * t } : from;
+    }
+    if ([0, 1].some(y => 1 - transform[6] * LEFT_MARGIN_MM + transform[7] * y <= 1e-8)) return quad;
+    return {
+        ...quad,
+        topLeft: clip(quad.topLeft, applyHomography(transform, -LEFT_MARGIN_MM, 0)),
+        bottomLeft: clip(quad.bottomLeft, applyHomography(transform, -LEFT_MARGIN_MM, 1)),
+    };
+}
 
 export type ScannedAnchor = NormalizedQrAnchor & { end?: true };
 
@@ -45,11 +73,12 @@ export function pairedCrops(anchors: ScannedAnchor[], width: number, height: num
         const topLeft = intersect(topRight, vector(a.x, { x: 0, y: 0 }), bottomLeft, vector(b.y, { x: 0, y: 0 }));
         const bottomRight = intersect(bottomLeft, b.x, topRight, a.y);
         if (!topLeft || !bottomRight) continue;
-        const quad = { topLeft, topRight, bottomRight, bottomLeft };
-        if (Object.values(quad).some(p => p.x < -2 || p.y < -2 || p.x > width + 2 || p.y > height + 2)) continue;
+        const original = { topLeft, topRight, bottomRight, bottomLeft };
+        if (Object.values(original).some(p => p.x < -2 || p.y < -2 || p.x > width + 2 || p.y > height + 2)) continue;
+        const quad = extendLeft(original, width, height);
         const length = (p: PhotoPoint, q: PhotoPoint) => Math.hypot(p.x - q.x, p.y - q.y);
-        const w = (length(topLeft, topRight) + length(bottomLeft, bottomRight)) / 2;
-        const h = (length(topLeft, bottomLeft) + length(topRight, bottomRight)) / 2;
+        const w = (length(quad.topLeft, topRight) + length(quad.bottomLeft, bottomRight)) / 2;
+        const h = (length(quad.topLeft, quad.bottomLeft) + length(topRight, bottomRight)) / 2;
         const scale = Math.min(1, MAX_ANSWER_CROP_SIDE_PX / Math.max(w, h));
         crops.push({ questionId, quad, width: Math.round(w * scale), height: Math.round(h * scale) });
     }
