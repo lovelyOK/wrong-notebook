@@ -1,9 +1,8 @@
 services:
   wrong-notebook:
-    # 首次部署或更新时运行 docker compose up -d --build
-    build:
-      context: "https://github.com/lovelyOK/wrong-notebook.git#feat/lovely_test"
-      dockerfile: Dockerfile
+    # 更新时执行 docker compose pull && docker compose up -d
+    # 回退时将 lovely_test 替换为 sha- 加完整的提交编号
+    image: ghcr.io/lovelyok/wrong-notebook:lovely_test
     container_name: wrong-notebook
     restart: always
     ports:
