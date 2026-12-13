@@ -135,6 +135,20 @@ export const zh = {
             itemCount: "道错题",
             dueCount: "今日待复习",
             targetNotebook: "录入到：{name}",
+            adminTitle: "管理员首页",
+            adminHeroSubtitle: "当前以管理员身份浏览，已关闭本人错题录入与管理。可直接进入管理后台、维护真题库或切换至学生账号。",
+            adminOpenDashboard: "进入管理后台",
+            adminOpenBanks: "管理真题库",
+            adminDashboardTitle: "管理后台",
+            adminDashboardDesc: "查看所有学生的近 7 天新增、掌握率与待复习概况，管理账号与 AI 额度。",
+            adminBanksTitle: "真题库",
+            adminBanksDesc: "导入、编辑与维护全站共享真题库，供练习与组卷选题使用。",
+            adminSwitchStudentTitle: "切换至学生账号",
+            adminSwitchStudentDesc: "通过页头右上角身份菜单或在管理后台选择学生，进入该账号代录错题与查看学习进度。",
+            adminEnableOwnTitle: "需要管理员本人录题？",
+            adminEnableOwnDesc: "开启「启用本人错题录入与管理」后，首页和导航将显示完整错题功能；后续可随时在「设置 → 通用」中关闭。",
+            adminEnableOwnAction: "启用本人错题录入与管理",
+            adminEnableOwnEnabling: "正在启用...",
         },
         review: {
             title: "今日复习",
@@ -185,6 +199,7 @@ export const zh = {
             sessionNoQuestion: "这道题没有文字题干",
         },
         nav: {
+            overview: "首页",
             home: "录入",
             notebooks: "错题本",
             practice: "提升",
@@ -353,6 +368,10 @@ export const zh = {
             pdfImageOptionWithGraphics: "有图形的题",
             pdfImageOptionAll: "全部题（默认，可查看原题样子）",
             pdfImageOptionNone: "不保存",
+            pasteTitle: "或直接粘贴 JSON / CSV 内容",
+            pastePlaceholder: "粘贴题目交换格式 JSON（支持 ```json 代码块）或 CSV 表格内容…",
+            pasteSubmit: "解析粘贴内容",
+            pasteEmpty: "请先粘贴 JSON 或 CSV 内容。",
         },
         upload: {
             // dragDrop: "点击或拖拽上传图片", // Moved to app
@@ -383,6 +402,10 @@ export const zh = {
             file: "从文件选择",
             fileDesc: "相册中找不到照片时使用",
             noCamera: "未检测到可用的相机，请从相册或文件中选择。",
+            singleImageOnlyNotice: "当前入口仅支持单张图片，已保留第 1 张，其余 {dropped} 张未处理；多页材料请改用 PDF 或逐张添加。",
+            multiImageTruncated: "一次最多处理 {kept} 张图片，本次选中 {total} 张，已保留前 {kept} 张，其余 {dropped} 张未处理；多页材料建议合并为 PDF 导入。",
+            multiImageQueued: "已选择 {count} 张图片，将逐张裁剪并依次提交识别。",
+            autoSplitSkippedRemaining: "自动分题仅处理当前图片，队列中其余 {remaining} 张未处理；多页试卷建议合并为 PDF 导入。",
             decodeErrors: {
                 HEIC_DECODE_FAILED: "无法解码这张 HEIC/HEIF 照片。可在相册中将其导出为 JPG（或经微信等转存）后重试。",
                 IMAGE_DECODE_FAILED: "无法读取这张图片（{format}），可能已损坏或当前浏览器不支持该格式。",
@@ -1114,7 +1137,7 @@ export const zh = {
             studentMode: {
                 themeLabel: "外观主题",
                 advancedToolsLabel: "显示高级管理功能",
-                advancedToolsDesc: "开启后将展示公共题库、批量操作、导出备份与 AI 重解等进阶工具。",
+                advancedToolsDesc: "开启后将展示批量操作、导出备份与 AI 重解等进阶工具。",
             },
             paperGroups: {
                 title: "卷别分组",
@@ -1154,7 +1177,7 @@ export const zh = {
                     seqNo: "流水号（如 #1000）",
                 },
                 adminOwnNotebookLabel: "启用本人错题录入与管理",
-                adminOwnNotebookDesc: "默认启用。关闭后，管理员本人在电脑和手机上的主导航只显示真题库。切换到学生账号后显示学生的完整导航。",
+                adminOwnNotebookDesc: "默认关闭，管理员本人在电脑和手机上的主导航仅显示首页与真题库，首页也不显示错题统计与录入区。开启后显示完整错题录入与管理功能；切换到学生账号后始终显示学生的完整导航。",
                 mobileNavFourthLabel: "手机底部第 4 个按钮",
                 mobileNavFourthDesc: "选择手机底部导航栏第 4 个入口，默认为试卷；修改后立即生效。",
                 mobileNavFourthOptions: {

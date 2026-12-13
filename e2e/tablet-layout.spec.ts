@@ -29,7 +29,7 @@ test('平板竖屏顶部导航入口、设置页签与筛选行均可达且不�
         const topNav = page.locator('header nav');
         await expect(topNav).toBeVisible();
         const navLinks = topNav.locator('a');
-        await expect(navLinks).toHaveCount(1);
+        await expect(navLinks).toHaveCount(2);
         for (const link of await navLinks.all()) {
             await expect(link).toBeVisible();
             const box = await link.boundingBox();
@@ -70,7 +70,7 @@ test('平板竖屏顶部导航入口、设置页签与筛选行均可达且不�
         await page.goto(`/notebooks/${scenario.book.id}`);
         await expect(page.getByRole('heading', { name: scenario.book.name })).toBeVisible({ timeout: 15000 });
         const studentNav = page.locator('header nav a');
-        await expect(studentNav).toHaveCount(4);
+        await expect(studentNav).toHaveCount(3);
         await page.getByTestId('desktop-filters-toggle').click();
         const filters = page.getByTestId('error-list-filters');
         await expect(filters).toBeVisible();

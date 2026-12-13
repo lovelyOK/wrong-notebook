@@ -18,26 +18,25 @@ import { WeChatShareGuide } from "@/components/wechat-share-guide";
 import { Button } from "@/components/ui/button";
 import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useMobileHeaderSlot } from "@/contexts/MobileHeaderContext";
 import { useNavigationPreferences } from "@/contexts/NavigationPreferencesContext";
 import { watchViewAsChanges } from "@/lib/admin-view-as";
-import { APP_BRAND, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-navigation";
+import { APP_BRAND, COMPACT_NAV_ITEMS, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-navigation";
 import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
-import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { AppShellHeaderExtension, getExtraNavItems } from "@wrong-notebook/app-shell-extension";
 import { shareCurrentPage } from "@/lib/share-page";
 import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/share-page";
 import { cn } from "@/lib/utils";
-
-const BANK_NAV_ITEMS = NAV_ITEMS.filter((item) => item.key === "banks");
 
 /** 全局导航外壳：桌面端顶部导航栏，移动端顶部标题栏 + 底部标签栏 */
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() || "/";
     const { t } = useLanguage();
     const { adminOwnNotebookEnabled } = useNavigationPreferences();
+    const { setSlot: setMobileHeaderSlot } = useMobileHeaderSlot();
     const { viewingAs } = useAdminViewAs();
     const [weChatGuide, setWeChatGuide] = useState<WeChatShareGuidePayload | null>(null);
     const [manualShare, setManualShare] = useState<ManualCopySharePayload | null>(null);
@@ -48,12 +47,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (isAdmin || delegation) return watchViewAsChanges();
     }, [isAdmin, delegation]);
-    const { isSimpleMode } = useStudentSimpleMode();
-    const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled === true;
-    const filterStudentNav = <T extends { key: string }>(items: T[]) =>
-        isSimpleMode ? items.filter((item) => item.key !== "banks") : items;
-    const desktopNavItems = showOwnNotebookNav ? filterStudentNav(NAV_ITEMS) : BANK_NAV_ITEMS;
-    const mobileNavItems = showOwnNotebookNav ? filterStudentNav(getMobileNavItems()) : BANK_NAV_ITEMS;
+    const isViewingOther = isAdmin ? Boolean(viewingAs) : Boolean(delegation?.target);
+    const ownNotebookDisabled = isAdmin
+        ? adminOwnNotebookEnabled !== true
+        : Boolean(delegation && capabilities.hideOwnNotebook);
+    const showOwnNotebookNav = isViewingOther || !ownNotebookDisabled;
+    // 真题库入口仅对管理员或家长（受托查看）账号开放，学生账号不显示
+    const canAccessBanks = isAdmin || Boolean(delegation);
+    const filterNavItems = <T extends { key: string }>(items: T[]) =>
+        canAccessBanks ? items : items.filter((item) => item.key !== "banks");
+    const desktopNavItems = showOwnNotebookNav ? filterNavItems(NAV_ITEMS) : COMPACT_NAV_ITEMS;
+    const mobileNavItems = showOwnNotebookNav ? filterNavItems(getMobileNavItems()) : COMPACT_NAV_ITEMS;
     const extraNavItems = showOwnNotebookNav ? getExtraNavItems(capabilities) : [];
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
@@ -73,14 +77,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-screen">
             <header className="sticky top-0 z-40 border-b bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/70 print:hidden">
-                <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16 md:px-8">
-                    <Link href={showOwnNotebookNav ? "/" : "/banks"} className="flex shrink-0 items-center gap-2">
+                <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:px-4 md:h-16 md:gap-3 md:px-8">
+                    <Link href="/" className="flex shrink-0 items-center gap-2">
                         <Image src={APP_BRAND.iconSrc} alt="" width={32} height={32} className="rounded-lg" priority unoptimized />
                         {/* 中小屏只显示图标，给导航与「识别任务」入口留出位置 */}
                         <span className="hidden text-base font-semibold tracking-tight lg:inline">{t.pageTitle.base}</span>
                     </Link>
 
                     {showOwnNotebookNav && <ImportTasksIndicator className="shrink-0" />}
+
+                    {/* 手机端中间插槽：错题本详情页将当前错题本名称与「更多」菜单放入顶栏 */}
+                    <div ref={setMobileHeaderSlot} className="flex min-w-0 flex-1 items-center justify-end gap-1 md:hidden" />
 
                     <nav className="min-w-0 flex-1 overflow-x-auto hidden items-center gap-1 md:flex lg:ml-1">
                         {desktopNavItems.map((item) => {

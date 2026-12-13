@@ -135,6 +135,20 @@ export const en = {
             itemCount: "Mistakes",
             dueCount: "Due today",
             targetNotebook: "Adding to: {name}",
+            adminTitle: "Admin Home",
+            adminHeroSubtitle: "You are viewing as an administrator with personal notebook features turned off. Jump straight to the admin dashboard, manage question banks, or switch to a student account.",
+            adminOpenDashboard: "Open Admin Dashboard",
+            adminOpenBanks: "Manage Question Banks",
+            adminDashboardTitle: "Admin Dashboard",
+            adminDashboardDesc: "Review each student's 7-day additions, mastery rate and due reviews, and manage accounts and AI quotas.",
+            adminBanksTitle: "Question Bank",
+            adminBanksDesc: "Import, edit and maintain shared question banks for practice and exam generation.",
+            adminSwitchStudentTitle: "Switch to a Student",
+            adminSwitchStudentDesc: "Use the account menu in the top-right header or pick a student in the admin dashboard to add questions and review progress on their behalf.",
+            adminEnableOwnTitle: "Need to manage your own mistakes?",
+            adminEnableOwnDesc: "Turn on Enable my notebook features to show full notebook entry and navigation for your admin account. You can turn it off anytime in Settings -> General.",
+            adminEnableOwnAction: "Enable my notebook features",
+            adminEnableOwnEnabling: "Enabling...",
         },
         review: {
             title: "Today's Review",
@@ -185,6 +199,7 @@ export const en = {
             sessionNoQuestion: "This question has no text.",
         },
         nav: {
+            overview: "Home",
             home: "Add",
             notebooks: "Notebooks",
             practice: "Practice",
@@ -353,6 +368,10 @@ export const en = {
             pdfImageOptionWithGraphics: "Questions with graphics",
             pdfImageOptionAll: "All questions (default, keeps the original look)",
             pdfImageOptionNone: "Do not save",
+            pasteTitle: "Or paste JSON / CSV directly",
+            pastePlaceholder: "Paste question exchange JSON (supports ```json code blocks) or CSV content…",
+            pasteSubmit: "Parse pasted content",
+            pasteEmpty: "Please paste JSON or CSV content first.",
         },
         upload: {
             // dragDrop: "Click or drag image to upload", // Moved to app
@@ -383,6 +402,10 @@ export const en = {
             file: "Choose file",
             fileDesc: "Use this if a photo does not show up in the album",
             noCamera: "No camera found on this device. Choose from the album or a file instead.",
+            singleImageOnlyNotice: "This entry only supports one image at a time; kept the 1st and skipped {dropped}. Use PDF import or add them one by one.",
+            multiImageTruncated: "Up to {kept} images per batch; selected {total}, kept the first {kept} and skipped {dropped}. Consider combining multi-page materials into a PDF.",
+            multiImageQueued: "Selected {count} images; each will be cropped and submitted in order.",
+            autoSplitSkippedRemaining: "Auto-split only processes the current image; {remaining} remaining image(s) in the queue were skipped. Combine multi-page exams into a PDF instead.",
             decodeErrors: {
                 HEIC_DECODE_FAILED: "This HEIC/HEIF photo could not be decoded. Export it as JPG in your photo app (or forward it through a chat app) and try again.",
                 IMAGE_DECODE_FAILED: "This image ({format}) could not be read. It may be damaged or unsupported by this browser.",
@@ -1114,7 +1137,7 @@ export const en = {
             studentMode: {
                 themeLabel: "Appearance",
                 advancedToolsLabel: "Show advanced management tools",
-                advancedToolsDesc: "Enable to show question banks, batch actions, backup export, and AI regeneration tools.",
+                advancedToolsDesc: "Enable to show batch actions, backup export, and AI regeneration tools.",
             },
             paperGroups: {
                 title: "Paper Groups",
@@ -1154,7 +1177,7 @@ export const en = {
                     seqNo: "Serial number (e.g. #1000)",
                 },
                 adminOwnNotebookLabel: "Enable my notebook features",
-                adminOwnNotebookDesc: "On by default. When off, the main navigation shows only Question Bank on desktop and mobile. Switching to a student account shows the full student navigation.",
+                adminOwnNotebookDesc: "Off by default, so the main navigation shows only Home and Question Bank on desktop and mobile and the home page hides personal mistake stats and entry controls. Turn it on to show full notebook entry and management features; switching to a student account always shows the full student navigation.",
                 mobileNavFourthLabel: "4th mobile bottom button",
                 mobileNavFourthDesc: "Choose the 4th entry in the mobile bottom navigation. Exams is the default and changes apply immediately.",
                 mobileNavFourthOptions: {
