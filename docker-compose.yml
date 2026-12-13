@@ -1,11 +1,13 @@
 services:
   wrong-notebook:
-    image: ghcr.io/margrop/wrong-notebook:latest
+    # 更新时执行 docker compose pull && docker compose up -d
+    # 回退时将 lovely_261213 替换为 sha- 加完整的提交编号
+    image: ghcr.io/lovelyok/wrong-notebook:lovely_261213
     container_name: wrong-notebook
     restart: always
     ports:
       - "3000:3000"
-    environment:
+    # environment:
       # NEXTAUTH_URL 根据实际情况设置；NEXTAUTH_SECRET 留空时容器首次启动自动生成并保存到数据卷
       #- NEXTAUTH_URL=http://your_domain_name:3000
       #- NEXTAUTH_SECRET=可选，留空自动生成
