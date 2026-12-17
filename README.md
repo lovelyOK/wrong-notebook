@@ -4,6 +4,10 @@
 
 # 小马错题本 (PonyNote)
 
+**Windows x64 定制版 · lovely_261217**　[下载安装版](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261217/WrongNotebook-Win-Setup-2026.12.17-x64.exe) · [下载免安装版](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261217/WrongNotebook-Win-Portable-2026.12.17-x64.exe) · [SHA-256 校验](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261217/SHA256SUMS.txt)
+
+包含试卷双码定位和增量批改。此版本未签名，请核对下载来源和校验值。
+
 **简体中文** | [English](README.en.md)
 
 [![GitHub downloads](https://img.shields.io/github/downloads/margrop/wrong-notebook/total?label=downloads&logo=github)](https://github.com/margrop/wrong-notebook/releases) [![npm downloads](https://img.shields.io/npm/d18m/wrong-notebook?label=npm%20downloads&logo=npm)](https://www.npmjs.com/package/wrong-notebook) [![GitHub stars](https://img.shields.io/github/stars/margrop/wrong-notebook?logo=github)](https://github.com/margrop/wrong-notebook/stargazers) [![GitHub forks](https://img.shields.io/github/forks/margrop/wrong-notebook?logo=github)](https://github.com/margrop/wrong-notebook/forks)

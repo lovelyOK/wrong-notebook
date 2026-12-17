@@ -3,6 +3,10 @@ name: Publish lovely_261217
 on:
   push:
     branches: [lovely_261217]
+    paths-ignore:
+      - README.md
+      - .github/workflows/windows-lovely.yml
+      - .github/workflows/lovely-test.yml
 
 concurrency:
   group: publish-lovely-261217
