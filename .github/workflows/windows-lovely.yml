@@ -13,7 +13,7 @@ env:
 
 jobs:
   windows:
-    if: github.repository == 'lovelyOK/wrong-notebook'
+    if: github.repository == 'lovelyOK/wrong-notebook' && !contains(github.event.head_commit.message, '[reuse-win-261217]')
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -52,18 +52,22 @@ jobs:
           compression-level: 0
   publish:
     needs: windows
+    if: always() && !cancelled() && github.repository == 'lovelyOK/wrong-notebook' && (needs.windows.result == 'success' || needs.windows.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: windows-x64
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.windows.result == 'skipped' && '49971229694' || github.run_id }}
       - name: 发布 Windows 定制预览版
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha256sum WrongNotebook-Win-{Setup,Portable}-2026.12.17-x64.exe | tee SHA256SUMS.txt
-          gh release create windows-lovely_261217 *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --latest=false --title '小马错题本 Windows x64 · lovely_261217' --notes "基于 lovely_261217 的 $SOURCE 构建，包含双码定位、左右各 15 mm 裁切余量和增量批改。Setup 为安装版，Portable 为免安装版。均未签名，下载后请核对 SHA256SUMS.txt。"
+          gh release create windows-lovely_261217 *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title '小马错题本 Windows x64 · lovely_261217' --notes "基于 lovely_261217 的 $SOURCE 构建，包含双码定位、左右各 15 mm 裁切余量和增量批改。Setup 为安装版，Portable 为免安装版。均未签名，下载后请核对 SHA256SUMS.txt。"
           gh release view windows-lovely_261217 --repo "$GITHUB_REPOSITORY" --json assets,url --jq '{url,assets:[.assets[]|{name,size,digest}]}'
