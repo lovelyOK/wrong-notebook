@@ -13,7 +13,6 @@ export const EXAM_PRINT_CSS = `
 .exam-sheet .exam-source { font-family: ui-monospace, Menlo, monospace; font-weight: 400; font-size: 12px; color: #666; white-space: nowrap; }
 .exam-sheet .exam-qr-marker { float: right; width: 144px; height: 144px; margin-left: 12px; }
 .exam-sheet .exam-qr-end { display: block; clear: both; width: 96px; height: 96px; }
-.exam-sheet .exam-qr-marker ~ .markdown-content { display: flow-root; overflow-wrap: anywhere; }
 .exam-sheet .exam-qr-marker ~ div .question-figure { clear: both; }
 @media screen and (max-width: 480px) { .exam-sheet .exam-question-head { flex-wrap: wrap; } }
 .exam-sheet .exam-answer-space { min-height: 0; }
@@ -28,7 +27,23 @@ export const EXAM_PRINT_CSS = `
 .exam-sheet .markdown-content img { max-width: 100%; }
 .exam-sheet .question-figure { margin: 8px 0; break-inside: avoid; page-break-inside: avoid; }
 .exam-sheet .question-figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 360px; background: #fff; }
-.exam-sheet .markdown-content table { border-collapse: collapse; }
+/* 普通网页保留横向滚动。试卷中两层容器均参与自然排版，避免公式多出 1px 时触发纵向滚动。 */
+.exam-sheet .markdown-content,
+.exam-sheet .markdown-content .overflow-x-auto,
+.exam-sheet .markdown-content .katex-display { overflow: visible; height: auto; max-height: none; }
+.exam-sheet .markdown-content { display: flow-root; overflow-wrap: anywhere; }
+.exam-sheet .markdown-content pre { white-space: pre-wrap; }
+/* 最小内容宽度放不进二维码旁时，浏览器会将该块移到浮动码下方。 */
+.exam-sheet .exam-qr-marker ~ .markdown-content:has(table) { display: block; }
+.exam-sheet .exam-qr-marker ~ .markdown-content:has(table) > p,
+.exam-sheet .markdown-content div:has(> table),
+.exam-sheet .exam-qr-marker ~ .markdown-content:not(:has(table)) { display: flow-root; min-width: min-content; }
+.exam-sheet .markdown-content table { width: 100%; max-width: 100%; border-collapse: collapse; }
+.exam-sheet .markdown-content [data-exam-measuring] { width: min-content; min-width: 0; max-width: none; }
+.exam-sheet .markdown-content div:has(> table[data-exam-fit]) { clear: right; }
+.exam-sheet [data-exam-fit] { zoom: var(--exam-scale, 1); }
+.exam-sheet[aria-hidden="true"] [data-exam-fit] { zoom: var(--exam-print-scale, 1); }
+@media print { .exam-sheet [data-exam-fit] { zoom: var(--exam-print-scale, 1); } }
 .exam-sheet .markdown-content td, .exam-sheet .markdown-content th { border: 1px solid #999; padding: 2px 6px; }
 @media print { .exam-sheet { padding: 0; max-width: none; } .exam-sheet .figure-scale-editor-controls, .exam-sheet .answer-space-controls { display: none; } @page { size: A4; margin: 15mm; } }
 `;

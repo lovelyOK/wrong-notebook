@@ -4,9 +4,9 @@
 
 # 小马错题本 (PonyNote)
 
-**Windows x64 定制版 · lovely_261218**　[下载免安装版](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261218/WrongNotebook-Win-Portable-2026.12.18-x64.exe) · [SHA-256 校验](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261218/SHA256SUMS.txt)
+**Windows x64 定制版 · lovely_261218**　[下载免安装版](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261218-print1/WrongNotebook-Win-Portable-2026.12.18-print.1-x64.exe) · [SHA-256 校验](https://github.com/lovelyOK/wrong-notebook/releases/download/windows-lovely_261218-print1/SHA256SUMS.txt)
 
-包含试卷双码定位和增量批改。此版本未签名，请核对下载来源和校验值。
+包含试卷双码定位和增量批改。试卷预览、打印与导出的 HTML 会展开题干、公式和表格，超宽表格优先移到二维码下方，必要时再缩小。此版本未签名，请核对下载来源和校验值。
 
 **简体中文** | [English](README.en.md)
 

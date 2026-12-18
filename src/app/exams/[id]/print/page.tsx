@@ -20,6 +20,7 @@ import {
     DEFAULT_ANSWER_SPACE_MODE,
     isAnswerSpaceMode,
 } from "@/lib/exam/exam-answer-space";
+import { fitPrintContent } from "@/lib/exam/fit-print-content";
 import { useExamPrintRegions } from "@/lib/hooks/use-exam-print-regions";
 import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
@@ -99,6 +100,32 @@ export default function ExamPrintPage() {
             ]),
         });
     }, [paper, includeAnswers, showMarkers, answerSpace, customSpaces]);
+    useEffect(() => {
+        const sheet = sheetRef.current;
+        if (!sheet) return;
+        let active = true;
+        let width = 0;
+        const fit = () => {
+            if (active) fitPrintContent(sheet);
+        };
+        fit();
+        void document.fonts?.ready.then(fit);
+        const observer = new ResizeObserver(([entry]) => {
+            if (entry.contentRect.width === width) return;
+            width = entry.contentRect.width;
+            fit();
+        });
+        observer.observe(sheet);
+        // 配准结果回写等重渲染会替换 Markdown 节点，即使纸张宽度未变也要重新测量。
+        const contentObserver = new MutationObserver(fit);
+        contentObserver.observe(sheet, { childList: true, subtree: true });
+        return () => {
+            active = false;
+            observer.disconnect();
+            contentObserver.disconnect();
+        };
+    }, [printLayoutKey]);
+
     useExamPrintRegions({
         paperId: paper?.id,
         sheetRef,

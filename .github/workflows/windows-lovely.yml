@@ -9,7 +9,7 @@ permissions:
 
 env:
   SOURCE: ${{ github.sha }}
-  PACKAGE_VERSION: '2026.12.18'
+  PACKAGE_VERSION: '2026.12.18-print.1'
 
 jobs:
   windows:
@@ -65,7 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum WrongNotebook-Win-Portable-2026.12.18-x64.exe | tee SHA256SUMS.txt
+          sha256sum WrongNotebook-Win-Portable-2026.12.18-print.1-x64.exe | tee SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
-          gh release create windows-lovely_261218 *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title '小马错题本 Windows x64 · lovely_261218' --notes "基于 lovely_261218 的 $SOURCE 构建，包含双码定位、左右各 15 mm 裁切余量和增量批改。Portable 为免安装版。未签名，下载后请核对 SHA256SUMS.txt。"
-          gh release view windows-lovely_261218 --repo "$GITHUB_REPOSITORY" --json assets,url --jq '{url,assets:[.assets[]|{name,size,digest}]}'
+          gh release create windows-lovely_261218-print1 *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title '小马错题本 Windows x64 · lovely_261218 打印修复版' --notes "基于 lovely_261218 的 $SOURCE 构建，修复试卷题干、公式和表格内部滚动条，保留双码定位和增量批改。Portable 为免安装版。未签名，下载后请核对 SHA256SUMS.txt。"
+          gh release view windows-lovely_261218-print1 --repo "$GITHUB_REPOSITORY" --json assets,url --jq '{url,assets:[.assets[]|{name,size,digest}]}'
