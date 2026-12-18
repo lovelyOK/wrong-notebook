@@ -1,7 +1,7 @@
 services:
   wrong-notebook:
     # 更新时执行 docker compose pull && docker compose up -d
-    # 回退时将 lovely_261218 替换为 sha- 加完整的提交编号
+    # 固定版本时可将 lovely_261218 替换为 sha- 加完整的提交编号
     image: ghcr.io/lovelyok/wrong-notebook:lovely_261218
     container_name: wrong-notebook
     restart: always
