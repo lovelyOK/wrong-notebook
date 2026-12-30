@@ -1,3 +1,4 @@
+import { normalizeReview } from "@/lib/exam/exam-review-cache";
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -258,6 +259,7 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
                 image: (await resolveExportImage(sheet.image, includeMedia, mediaFiles)) ?? (includeMedia ? sheet.image : ''),
                 crops: await Promise.all(crops.map(async ({ sheetId: _cropSheetId, ...crop }) => ({
                     ...crop,
+                    aiReview: normalizeReview(crop.aiReview),
                     image: (await resolveExportImage(crop.image, includeMedia, mediaFiles)) ?? (includeMedia ? crop.image : ''),
                 }))),
             })));

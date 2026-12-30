@@ -31,6 +31,8 @@ interface ExamDetailQuestionsProps {
     onSubResultChange: (questionId: string, draft: SubQuestionResultDraft[]) => void;
     onDeleteAttempt: (attemptId: string) => void;
     onUpdateAttempt: (attemptId: string, patch: ExamAttemptPatch) => Promise<void>;
+    onGrade?: (id: string) => void;
+    grading?: boolean;
     onRegenerated: () => void;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
     onSaveFigureScale: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
@@ -74,6 +76,7 @@ function GroupedQuestions({
     onSubResultChange,
     onDeleteAttempt,
     onUpdateAttempt,
+    onGrade, grading,
     onRegenerated,
     uniformPreview,
     onSaveFigureScale,
@@ -98,6 +101,7 @@ function GroupedQuestions({
             onSubResultChange={(value) => onSubResultChange(item.question.id, value)}
             onDeleteAttempt={onDeleteAttempt}
             onUpdateAttempt={onUpdateAttempt}
+            onGrade={onGrade} grading={grading}
             onRegenerated={onRegenerated}
             previewFigureScale={uniformPreview.scale}
             previewFigureAlign={uniformPreview.align}
@@ -133,6 +137,7 @@ export function ExamDetailQuestions({
     onSubResultChange,
     onDeleteAttempt,
     onUpdateAttempt,
+    onGrade, grading,
     onRegenerated,
     uniformPreview,
     onSaveFigureScale,
@@ -224,6 +229,7 @@ export function ExamDetailQuestions({
                         onSubResultChange={onSubResultChange}
                         onDeleteAttempt={onDeleteAttempt}
                         onUpdateAttempt={onUpdateAttempt}
+                        onGrade={onGrade} grading={grading}
                         onRegenerated={onRegenerated}
                         uniformPreview={uniformPreview}
                         onSaveFigureScale={onSaveFigureScale}
@@ -245,6 +251,7 @@ export function ExamDetailQuestions({
                             onSubResultChange={(value) => onSubResultChange(question.id, value)}
                             onDeleteAttempt={onDeleteAttempt}
                             onUpdateAttempt={onUpdateAttempt}
+                            onGrade={onGrade} grading={grading}
                             onRegenerated={onRegenerated}
                             previewFigureScale={uniformPreview.scale}
                             previewFigureAlign={uniformPreview.align}

@@ -21,7 +21,9 @@ interface ExamDetailHeaderProps {
     returnTo: string | null;
     readyCount: number;
     gradedCount: number;
-    gradeableCount: number;
+    showGradeButton: boolean;
+    canGrade: boolean;
+    saving: boolean;
     recordableCount: number;
     hasFailed: boolean;
     isRecording: boolean;
@@ -52,7 +54,7 @@ export function ExamDetailHeader({
     returnTo,
     readyCount,
     gradedCount,
-    gradeableCount,
+    showGradeButton, canGrade, saving,
     recordableCount,
     hasFailed,
     isRecording,
@@ -176,19 +178,19 @@ export function ExamDetailHeader({
                     </Link>
                 )}
                 {readyCount > 0 && (
-                    <Button variant="outline" size="sm" onClick={onOpenAnswerUpload}>
+                    <Button variant="outline" size="sm" disabled={saving || gradingAll} onClick={onOpenAnswerUpload}>
                         <ImagePlus className="mr-2 h-4 w-4" />
                         {t.exam.answerUpload.entry}
                     </Button>
                 )}
-                {gradeableCount > 0 && !isRecording && (
-                    <Button variant="outline" size="sm" onClick={onGradeAll} disabled={gradingAll}>
+                {showGradeButton && (
+                    <Button variant="outline" size="sm" onClick={onGradeAll} disabled={gradingAll || !canGrade}>
                         {gradingAll ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                         {gradingAll ? t.exam.aiGrading : t.exam.aiGradeAll}
                     </Button>
                 )}
                 {!isRecording && recordableCount > 0 && (
-                    <Button size="sm" onClick={onStartRecording}>
+                    <Button size="sm" disabled={gradingAll} onClick={onStartRecording}>
                         <ClipboardCheck className="mr-2 h-4 w-4" />
                         {t.exam.recordResults}
                     </Button>

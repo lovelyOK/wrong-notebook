@@ -54,7 +54,9 @@ export default function ExamDetailPage() {
                     returnTo={returnTo}
                     readyCount={detail.readyCount}
                     gradedCount={detail.gradedCount}
-                    gradeableCount={detail.gradeableCount}
+                    showGradeButton={detail.showGradeButton}
+                    canGrade={detail.canGrade}
+                    saving={detail.saving}
                     recordableCount={detail.recordable.length}
                     hasFailed={detail.hasFailed}
                     isRecording={detail.draft !== null}
@@ -118,13 +120,15 @@ export default function ExamDetailPage() {
                     questions={paper.questions}
                     draft={detail.draft}
                     onResultChange={(questionId, result) =>
-                        detail.setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))
+                        detail.setDraft((prev) => (prev && prev[questionId]?.result !== result ? { ...prev, [questionId]: { ...prev[questionId], result, score: undefined } } : prev))
                     }
                     onSubResultChange={(questionId, value: SubQuestionResultDraft[]) =>
                         detail.setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], subResults: value } } : prev))
                     }
                     onDeleteAttempt={detail.deleteAttempt}
                     onUpdateAttempt={detail.updateAttempt}
+                    onGrade={id => void detail.gradeAnswerCrops(detail.recordable.filter(q => q.id === id), true)}
+                    grading={detail.gradingAll || detail.saving}
                     onRegenerated={detail.load}
                     uniformPreview={detail.uniformPreview}
                     onSaveFigureScale={detail.saveQuestionFigureScale}
@@ -140,12 +144,12 @@ export default function ExamDetailPage() {
                             {detail.selectedCount === 0 && (
                                 <span className="mr-auto text-xs text-muted-foreground">{t.exam.noResultSelected}</span>
                             )}
-                            <Button variant="outline" onClick={() => detail.setDraft(null)} disabled={detail.saving}>
+                            <Button variant="outline" onClick={() => detail.setDraft(null)} disabled={detail.saving || detail.gradingAll || detail.answerUploadOpen}>
                                 {t.exam.cancel}
                             </Button>
                             <Button
                                 onClick={() => void detail.saveResults()}
-                                disabled={detail.saving || !detail.takenAt || detail.selectedCount === 0}
+                                disabled={detail.saving || detail.gradingAll || detail.answerUploadOpen || !detail.takenAt || detail.selectedCount === 0}
                             >
                                 {detail.saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                                 {t.exam.saveResults}
@@ -158,7 +162,8 @@ export default function ExamDetailPage() {
                     paper={paper}
                     open={detail.answerUploadOpen}
                     onClose={() => detail.setAnswerUploadOpen(false)}
-                    onChanged={detail.load}
+                    grading={detail.gradingAll}
+                    onChanged={detail.refreshPhotos}
                 />
             </div>
         </main>

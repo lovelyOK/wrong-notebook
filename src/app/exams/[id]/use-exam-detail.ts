@@ -1,5 +1,8 @@
 "use client";
 
+import { latestCrop, makeReviewDraft, needsReview } from "@/lib/exam/exam-review";
+import { readReview } from "@/lib/exam/exam-review-cache";
+import type { ReviewGrade } from "@/lib/exam/exam-review";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
@@ -76,10 +79,11 @@ export function useExamDetail(paperId: string, returnTo: string | null) {
     const hasFailed = paper ? paper.questions.some((q) => q.status === "failed") : false;
     const recordable = paper ? paper.questions.filter((q) => q.status === "ready" && q.errorItemId) : [];
     const figureQuestions = paper ? paper.questions.filter((q) => q.status === "ready" && Boolean(q.figureSvg || q.figureImage)) : [];
-    const gradeableCount = paper
-        ? paper.questions.filter((q) => q.status === "ready" && (q.answerCrops?.length ?? 0) > 0 && q.attempts.length === 0).length
-        : 0;
+    const gradeable = recordable.filter(q => needsReview(q, paper?.resultsRecordedAt ?? null));
+    // 进入复核模式不能把已保存题目重新加入队列。漏判的小问由人工复核或单题重试。
+    const pending = gradeable.filter(q => draft?.[q.id]?.cropId !== latestCrop(q)?.id);
 
+    const showGradeButton = gradeable.length > 0 || (draft !== null && recordable.some(q => latestCrop(q)));
     const isDraftSelected = (question: typeof recordable[number]) => {
         const entry = draft?.[question.id];
         if (!entry) return false;
@@ -114,13 +118,15 @@ export function useExamDetail(paperId: string, returnTo: string | null) {
                     .filter(isDraftSelected)
                     .map((question) => {
                         const entry = draft[question.id];
+                        const metadata = { cropId: entry.cropId, comment: entry.comment, score: entry.score };
                         if ((question.subQuestions?.length ?? 0) > 0) {
                             return {
+                                ...metadata,
                                 questionId: question.id,
                                 subResults: draftToSubResultsPayload(entry.subResults ?? createSubQuestionResultDraft(question.subQuestions ?? [])),
                             };
                         }
-                        return { questionId: question.id, result: entry.result ?? null };
+                        return { ...metadata, questionId: question.id, result: entry.result ?? null };
                     }),
             });
             setDraft(null);
@@ -148,32 +154,64 @@ export function useExamDetail(paperId: string, returnTo: string | null) {
         await load();
     };
 
-    const gradeAnswerCrops = async () => {
-        if (!paper || gradingAll) return;
-        const targets = paper.questions.filter((q) => q.status === "ready" && (q.answerCrops?.length ?? 0) > 0 && q.attempts.length === 0);
-        if (targets.length === 0) return;
+    const gradeAnswerCrops = async (targets = pending, forceSingle = false) => {
+        if (!paper || gradingAll || saving || !targets.length) return;
         setGradingAll(true);
         try {
-            const result = await apiClient.post<ExamGradingResponse>(
-                `/api/exams/${paper.id}/grade`,
-                { questionIds: targets.map((q) => q.id), language },
-                { timeout: 600000, recoverable: true },
-            );
-            if (result.failures.length === 0) {
-                toast.success(t.exam.aiGradeDone.replace("{count}", String(result.graded.length)));
-            } else {
-                toast.info(
-                    t.exam.aiGradePartial
-                        .replace("{count}", String(result.graded.length))
-                        .replace("{failed}", String(result.failures.length)),
-                );
+            const grades: ReviewGrade[] = [];
+            const questionIds: string[] = [];
+            for (const q of targets) {
+                const crop = latestCrop(q);
+                const cached = !forceSingle && readReview(crop?.aiReview);
+                if (cached && crop) grades.push({ ...cached, questionId: q.id, cropId: crop.id });
+                else questionIds.push(q.id);
             }
-            await load();
+            if (questionIds.length) {
+                const result = await apiClient.post<Pick<ExamGradingResponse, "failures"> & { graded: ReviewGrade[] }>(
+                    `/api/exams/${paper.id}/grade`, {
+                        preview: true, questionIds, language, forceSingle,
+                    }, { timeout: 600000, recoverable: true });
+                grades.push(...result.graded);
+            }
+            const changes: Record<string, ExamResultDraft> = {};
+            for (const grade of grades) {
+                const question = targets.find(q => q.id === grade.questionId);
+                if (question && grade.cropId && latestCrop(question)?.id === grade.cropId) {
+                    changes[question.id] = makeReviewDraft(question, grade);
+                }
+            }
+            const entries = Object.values(changes);
+            const count = entries.filter(entry => !entry.subResults?.some(part => !part.result)).length;
+            if (entries.length) {
+                await mutatePaper(prev => prev && ({ ...prev, questions: prev.questions.map(q => {
+                    const grade = grades.find(item => item.questionId === q.id);
+                    if (!grade || !changes[q.id]) return q;
+                    return { ...q, answerCrops: q.answerCrops?.map(crop => crop.id === grade.cropId
+                        ? { ...crop, aiReview: JSON.stringify({ ...grade, confirmed: false }) } : crop) };
+                }) }));
+                if (!draft) setTakenAt(formatDateTime(new Date(), "yyyy-MM-dd", timeZone));
+                setDraft(prev => ({ ...prev, ...changes }));
+            }
+            if (count === targets.length) toast.success(t.exam.aiGradeDone.replace("{count}", String(count)));
+            else toast.info(t.exam.aiGradePartial.replace("{count}", String(count))
+                .replace("{failed}", String(targets.length - count)));
         } catch (error) {
             toast.error(getApiErrorMessage(error) || t.exam.aiGradeFailed);
         } finally {
             setGradingAll(false);
         }
+    };
+
+    // 已经开始 AI 复核后，补拍或重框只重判此次更换的切图，保留其他题的人工修改。
+    const refreshPhotos = async () => {
+        const next = await refetch();
+        if (!paper || !next || !draft || !Object.values(draft).some(entry => entry.cropId)) return;
+        const changed = next.questions.filter(q => {
+            const previous = paper.questions.find(old => old.id === q.id);
+            return q.status === "ready" && q.errorItemId && latestCrop(q)
+                && (!previous || latestCrop(previous)?.id !== latestCrop(q)?.id);
+        });
+        await gradeAnswerCrops(changed);
     };
 
     const retryFailed = async () => {
@@ -305,7 +343,9 @@ export function useExamDetail(paperId: string, returnTo: string | null) {
         hasFailed,
         recordable,
         figureQuestions,
-        gradeableCount,
+        showGradeButton,
+        canGrade: pending.length > 0 && !saving,
+        refreshPhotos,
         selectedCount,
         draft,
         setDraft,
